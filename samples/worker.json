@@ -1,0 +1,10 @@
+{
+  "queue": {
+    "name": "jobs",
+    "concurrency": 4,
+    "retry_limit": 3
+  },
+  "logging": {
+    "level": "INFO"
+  }
+}

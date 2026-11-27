@@ -1,0 +1,9 @@
+{
+  "cache": {
+    "ttl_seconds": 300,
+    "max_entries": 1000
+  },
+  "logging": {
+    "level": "INFO"
+  }
+}

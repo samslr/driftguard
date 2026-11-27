@@ -1,0 +1,53 @@
+{
+  "rules": [
+    {
+      "service": "*",
+      "path": "/logging/level",
+      "severity": "Medium",
+      "policy": "Auto-remediate",
+      "reason": "The approved log level limits log volume and can be restored automatically."
+    },
+    {
+      "service": "gateway",
+      "path": "/service/timeout_seconds",
+      "severity": "High",
+      "policy": "Approval required",
+      "reason": "Changing the gateway timeout can interrupt long-running requests."
+    },
+    {
+      "service": "gateway",
+      "path": "/service/experimental",
+      "severity": "Medium",
+      "policy": "Approval required",
+      "reason": "An operator must review experimental gateway settings."
+    },
+    {
+      "service": "gateway",
+      "path": "/features/maintenance_mode",
+      "severity": "High",
+      "policy": "Approval required",
+      "reason": "Maintenance mode affects whether the gateway accepts traffic."
+    },
+    {
+      "service": "gateway",
+      "path": "/logging/enabled",
+      "severity": "High",
+      "policy": "Report only",
+      "reason": "An operator investigates changes to logging availability."
+    },
+    {
+      "service": "worker",
+      "path": "/queue/concurrency",
+      "severity": "High",
+      "policy": "Approval required",
+      "reason": "The worker pool size affects queue throughput."
+    },
+    {
+      "service": "cache",
+      "path": "/cache/ttl_seconds",
+      "severity": "Medium",
+      "policy": "Approval required",
+      "reason": "Changing the expiry interval affects cached data freshness."
+    }
+  ]
+}

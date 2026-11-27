@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+managed/
+/judging-*/
+/faculty-demo/
+/legacy-demo/
+/pre-capstone-backup/
+health-fault.txt
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

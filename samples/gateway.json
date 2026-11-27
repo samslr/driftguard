@@ -1,0 +1,13 @@
+{
+  "logging": {
+    "level": "INFO",
+    "enabled": true
+  },
+  "service": {
+    "port": 8080,
+    "timeout_seconds": 30
+  },
+  "features": {
+    "maintenance_mode": false
+  }
+}
