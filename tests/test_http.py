@@ -69,7 +69,7 @@ class DashboardWorkflow(unittest.TestCase):
 
     def start(self):
         self.process = subprocess.Popen(
-            [sys.executable, "-u", str(ROOT / "app.py"), "--port", "0",
+            [sys.executable, "-u", str(ROOT / "app.py"), "--host", "0.0.0.0", "--port", "0",
              "--database", str(self.db), "--managed", str(self.managed)],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             text=True, encoding="utf-8", errors="replace")
@@ -94,6 +94,18 @@ class DashboardWorkflow(unittest.TestCase):
         data = None if fields is None else urlencode(fields).encode()
         with self.client.open(Request(self.url + path, data=data), timeout=8) as response:
             return response.read().decode("utf-8-sig")
+
+    def test_render_host_is_allowed_and_untrusted_host_is_rejected(self):
+        response = self.client.open(Request(
+            self.url + "/", headers={"Host": "driftguard.onrender.com"}), timeout=8)
+        with response:
+            self.assertEqual(response.status, 200)
+            self.assertIn("Operations overview", response.read().decode("utf-8"))
+        with self.assertRaises(HTTPError) as caught:
+            self.client.open(Request(
+                self.url + "/", headers={"Host": "untrusted.example"}), timeout=8)
+        self.assertEqual(caught.exception.code, 403)
+        caught.exception.close()
 
     def submit(self, page, action, **updates):
         fields = Forms(page).forms[action][0]

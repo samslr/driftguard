@@ -59,7 +59,7 @@ class Scheduler:
         self.thread.join()
 
 
-def serve(port, database, managed=None):
+def serve(port, database, managed=None, host="127.0.0.1"):
     store = Store(database, managed)
     scheduler = Scheduler(store)
     token = secrets.token_urlsafe(32)
@@ -79,7 +79,20 @@ def serve(port, database, managed=None):
             self.wfile.write(data)
 
         def valid_host(self):
-            return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+            host = self.headers.get("Host", "")
+            hostname = host.split(":", 1)[0].lower()
+            allowed_hosts = {"127.0.0.1", "localhost"}
+            allowed_suffixes = (
+                ".serveousercontent.com",
+                ".trycloudflare.com",
+                ".ngrok-free.app",
+                ".ngrok.io",
+                ".onrender.com",
+            )
+            return (
+                hostname in allowed_hosts
+                or hostname.endswith(allowed_suffixes)
+            )
 
         def page(self, service=None, status="", error="", preview=None, code=200):
             html = render(store.state(), token, service=service, status=status, error=error, preview=preview)
@@ -160,7 +173,7 @@ def serve(port, database, managed=None):
             self.send_header("Location", path)
             self.end_headers()
 
-    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
+    with ThreadingHTTPServer((host, port), Handler) as server:
         scheduler.thread.start()
         print(f"DriftGuard is running at http://127.0.0.1:{server.server_port}", flush=True)
         try:
@@ -173,8 +186,9 @@ def serve(port, database, managed=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the local DriftGuard dashboard.")
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--database", type=Path, default=ROOT / "driftguard.db")
     parser.add_argument("--managed", type=Path, help="Managed JSON directory (default: managed beside the database)")
     args = parser.parse_args()
-    serve(args.port, args.database, args.managed)
+    serve(args.port, args.database, args.managed, args.host)

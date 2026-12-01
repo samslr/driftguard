@@ -80,6 +80,12 @@ To reset the fault, run `Clear-Content -LiteralPath $faultFile`. With health ver
 
 For the original single-process demo, run `py app.py` in the project folder and open the local dashboard on port 8000. This command uses `driftguard.db` and `managed` in that folder. Its startup inventory scans the three services. The scheduler and automatic remediation start off. To see live gateway health and loaded-file verification, use the two-service judging setup above. [Standalone dashboard](http://127.0.0.1:8000/)
 
+## Render deployment
+
+The repository includes a Render Blueprint in `render.yaml`. In Render, create a new Blueprint and connect `samslr/driftguard`; the Blueprint builds and starts the dashboard with a persistent disk for its database and managed files. It uses Render's smallest paid web-service plan because free web services do not provide persistent disks.
+
+The deployed dashboard is intentionally open: anyone with its URL can view and operate it, including editing live configuration and baselines and triggering scans or remediation. Use a protected deployment instead if those controls should not be public.
+
 ## Sample scenarios
 
 - **Original four-change demo.** Open API Gateway, choose **Load demo drift**, then **Run service scan**. With the bundled active baseline and rules, the scan finds an added experimental flag, a missing maintenance flag, a changed log level and a changed timeout. Preview the changes, approve the fix and roll it back to show the four differences again.

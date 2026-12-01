@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: driftguard
+    runtime: python
+    plan: 0.5c-512mb
+    buildCommand: python -m compileall -q app.py dashboard.py engine.py
+    startCommand: python app.py --host 0.0.0.0 --port $PORT --database /var/data/driftguard.db --managed /var/data/managed
+    disk:
+      name: driftguard-data
+      mountPath: /var/data
+      sizeGB: 1
